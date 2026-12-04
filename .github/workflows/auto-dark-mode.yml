@@ -1,0 +1,33 @@
+name: Auto Inject Universal SVG Dark Mode
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '**.svg'
+
+permissions:
+  contents: write
+
+jobs:
+  inject-dark-mode:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inject Universal Dark Mode Filter into All SVGs
+        run: |
+          for file in $(find . -name "*.svg"); do
+            if ! grep -q "prefers-color-scheme: dark" "$file"; then
+              # 直接在 <svg ...> 開頭標籤後方注入通用的深色模式 CSS 濾鏡
+              sed -i 's|<svg\([^>]*\)>|<svg\1>\n  <style>\n    @media (prefers-color-scheme: dark) {\n      svg { filter: invert(1) hue-rotate(180deg); }\n    }\n  </style>|' "$file"
+            fi
+          done
+
+      - name: Commit and push changes
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add "*.svg"
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-inject universal dark mode filter" && git push)
