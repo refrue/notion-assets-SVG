@@ -1,4 +1,9 @@
 <svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9000 1000" width="9000" height="1000">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg { filter: invert(1) hue-rotate(180deg); }
+    }
+  </style>
 	<style>
 		.s0 { fill: #000000 } 
 	</style>
